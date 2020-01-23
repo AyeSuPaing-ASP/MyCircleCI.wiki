@@ -6,18 +6,18 @@ Welcome to the MyCircleCI wiki!
 
 1. [Introduction](#1-introduction)
 
-    1.1 [Getting started with DynamoDB local Docker](#11-getting-started-with-dynamodb-local-docker)
+2. [Getting started with DynamoDB local Docker](#2-getting-started-with-dynamodb-local-docker)
 
-     * [Reference to install Docker](#111-reference-to-install-docker)
+     * [Reference to install Docker](#21-reference-to-install-docker)
 
-     * [Common Errors](#112-common-errors)
+     * [Common Errors](#22-common-errors)
 
-     * [Starting Docker service and Enabling Hyper-V](#113-starting-docker-service-and-enabling-hyper-v)
+     * [Starting Docker service and Enabling Hyper-V](#23-starting-docker-service-and-enabling-hyper-v)
 
-     * [Example docker-compose.yml](#114-example-docker-composeyml)
+     * [Example docker-compose.yml](#24-example-docker-composeyml)
 
 
-    1.2. [Getting started with Aigis](#12-getting-started-with-aigis)
+3. [Project Configurations](#3-project-configurations)
 
 ## Local Setup Mannual
 
@@ -33,37 +33,20 @@ Through this wiki I'll discuss how to setup local environment Dynamodb with the 
 
 Environment OS : Window 10 Pro
 
-**Aigis** : Dynamodb localhost:8000 ( dynamodb admin [ GUI ] : localhost:8001 )	
-						
-**Snowplow-API** ( ---map, ---report branch ) : localhost:3000 ( try to connect to localhost:8000 as dynamodb endpoint )							
-If you want to change dynamodb endpoint, it means that you changed aigis configure,							
-you need to change all endpoint in models like below:							
-https://github.com/TheDesignium/snowplow-api/blob/develop/models/car.js	
-<pre>						
-const documentClient = new AWS.DynamoDB.DocumentClient({							
-  apiVersion: '2012-08-10',							
-  region: 'ap-northeast-1',							
-  endpoint: process.env.IS_LOCAL ? 'http://localhost:`XXXX` ' : undefined 							
-});
-</pre>							
-snowplow-console ( feature/201909/y-watanabe ) : localhost:8080 ( try to connect to localhost:3000 as api endpoint )							
-
-
-
-### 1.1. Getting started with DynamoDB local Docker
+### 2. Getting started with DynamoDB local Docker
 DynamoDB local Docker image enables you to get started with DynamoDB local quickly by using a docker image with all the DynamoDB local dependencies and necessary configuration built in. The new Docker image also enables you to include DynamoDB local in your containerized builds and as part of your continuous integration testing.
 
-#### 1.1.1 Reference to install Docker
+#### 2.1 Reference to install Docker
 For docker installation, see https://docs.docker.com/docker-for-windows/install.
 
-#### 1.1.2 Common Errors
+#### 2.2 Common Errors
 Errors|Images
 ---|---
 Connection Error| ![image](https://user-images.githubusercontent.com/45625508/72789180-99ea8800-3c61-11ea-908e-37bace7e66ee.png)
 Docker Service Error| ![image](https://user-images.githubusercontent.com/45625508/72885309-0df66000-3d36-11ea-8aa6-56c1d946672d.png)
 Hyper-V Error| ![image](https://user-images.githubusercontent.com/45625508/72885321-12227d80-3d36-11ea-9902-499eaf96b328.png)
 
-#### 1.1.3 Starting Docker service and Enabling Hyper-V
+#### 2.3 Starting Docker service and Enabling Hyper-V
 
 ##### Starting Docker service
 You can start docker service from 
@@ -85,7 +68,7 @@ You can start docker service from
 
 You can learn more in https://docs.microsoft.com/en-us/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v.
 
-#### 1.1.4 Example docker-compose.yml
+#### 2.4 Example docker-compose.yml
 
 <pre>
 version: '3'
@@ -113,8 +96,48 @@ services:
 Default dynamodb local port is ```8000```. If that port ```8000``` is already in used, you will need to change. In above example, I've changed my dynamodb local port to ```8004```.
 
 
-### 1.2. Getting started with Aigis
+### 3. Project Configurations
+
+#### Aigis (master branch)
+
+Dynamodb Local -> localhost:8000
+
+Dynamodb Admin [ GUI ] -> localhost:8001
+
 https://github.com/TheDesignium/aigis/wiki/Project-:-snowplow-(English-version)
+						
+#### Snowplow-API ( develop branch )
+
+```
+$ npm install
+$ sls dynamodb install --localPath ./bin
+$ sls offline start
+``` 
+
+Local running port -> localhost:3000 ( this will try to connect to localhost:8000 as dynamodb endpoint )
+							
+If you want to change dynamodb endpoint, it means that you changed aigis configure (docker-compose.yml),							
+you need to change all endpoint in models like below:
+							
+https://github.com/TheDesignium/snowplow-api/blob/develop/models/car.js	
+
+<pre>					
+const documentClient = new AWS.DynamoDB.DocumentClient({							
+  apiVersion: '2012-08-10',							
+  region: 'ap-northeast-1',							
+  endpoint: process.env.IS_OFFLINE ? 'http://localhost:`<b>XXXX</b>`' : undefined 							
+});
+</pre>
+						
+#### Snowplow-Console ( develop branch )
+
+```
+$ npm install
+$ npm run serve
+```
+
+Local running port -> localhost:8080 ( this will try to connect to localhost:3000 as api endpoint )
+
 
 
 
